@@ -1,0 +1,85 @@
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - img [ref=e9]
+        - generic [ref=e11]:
+          - generic [ref=e12]: 西安建筑科技大学
+          - generic [ref=e13]: PERFORMANCE EVALUATION
+      - heading "教师岗位业绩积分测算" [level=1] [ref=e14]
+      - paragraph [ref=e15]: 构建科学、公正、高效的教师业绩评价体系，集成积分填报、审核与数据管理
+    - generic [ref=e16]:
+      - generic [ref=e17]:
+        - generic [ref=e18]:
+          - img [ref=e21]
+          - generic [ref=e23]: 积分填报
+        - generic [ref=e24]:
+          - img [ref=e27]
+          - generic [ref=e30]: 在线审核
+        - generic [ref=e31]:
+          - img [ref=e34]
+          - generic [ref=e36]: 一键提交
+        - generic [ref=e37]:
+          - generic [ref=e43]: 积分填报
+          - generic [ref=e44]:
+            - generic [ref=e45]:
+              - img [ref=e48]
+              - generic [ref=e52]: 教学工作
+              - generic [ref=e55]: "32.5"
+            - generic [ref=e56]:
+              - img [ref=e59]
+              - generic [ref=e63]: 科研工作
+              - generic [ref=e66]: "28.0"
+            - generic [ref=e67]:
+              - img [ref=e70]
+              - generic [ref=e73]: 指导学生
+              - generic [ref=e76]: "15.0"
+          - generic [ref=e77]:
+            - generic [ref=e78]: 总积分
+            - generic [ref=e79]: "75.50"
+      - generic [ref=e80]:
+        - generic [ref=e81] [cursor=pointer]:
+          - img [ref=e83]
+          - generic [ref=e85]: 积分填报
+        - generic [ref=e86] [cursor=pointer]:
+          - img [ref=e88]
+          - generic [ref=e90]: 业绩核算
+        - generic [ref=e91] [cursor=pointer]:
+          - img [ref=e93]
+          - generic [ref=e95]: 数据统计
+  - generic [ref=e96]:
+    - generic [ref=e99]:
+      - heading "欢迎回来" [level=2] [ref=e100]
+      - paragraph [ref=e101]: 请使用测试账号登录体验系统
+      - generic [ref=e102]:
+        - generic [ref=e103]: 账号
+        - generic [ref=e105] [cursor=pointer]:
+          - generic:
+            - combobox [ref=e107]
+            - generic [ref=e108]: 张老师（教师）
+          - img [ref=e111]
+      - generic [ref=e113]:
+        - generic [ref=e114]: 密码
+        - generic [ref=e116]:
+          - textbox "请输入密码" [ref=e117]: "123456"
+          - img [ref=e120] [cursor=pointer]
+      - generic [ref=e124] [cursor=pointer]:
+        - generic [ref=e125]:
+          - checkbox "记住账号" [checked]
+        - generic [ref=e127]: 记住账号
+      - button "立即登录" [ref=e128] [cursor=pointer]:
+        - img [ref=e130]
+        - generic [ref=e132]: 立即登录
+      - generic [ref=e135]: 测试账号说明
+      - generic [ref=e137]:
+        - generic [ref=e138]:
+          - img [ref=e141]
+          - generic [ref=e144]:
+            - generic [ref=e145]: 教师端
+            - generic [ref=e146]: 填报积分、实时计算
+        - generic [ref=e147]:
+          - img [ref=e150]
+          - generic [ref=e153]:
+            - generic [ref=e154]: 审核/管理
+            - generic [ref=e155]: 查看申请、系统配置
+    - generic [ref=e156]: © 2025 西安建筑科技大学 · 资源工程学院

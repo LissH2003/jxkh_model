@@ -41,15 +41,27 @@ export interface ApplicationData {
   project_applications: Array<{ type_id: number; name: string }>
   academic_reports: Array<{ type_id: number; name: string; audience: string; date: string }>
   society_roles: Array<{ level_id: number; name: string; months: number }>
+  custom: Record<string, any[]>
 }
 
 export function computeScores(data: ApplicationData, standards: Standards, jobLevel: string) {
-  const months = data.profile.effective_work_months || 12
+  // 防御：确保所有必要对象存在
+  const profile = data.profile || {}
+  const teaching_workload = data.teaching_workload || {}
+
+  // 有效工作时间自动计算：12 - 工程实践 - 国内访学 - 国外访学 - 入职培训
+  const autoMonths = Math.max(1, 12
+    - (profile.engineering_practice_months || 0)
+    - (profile.domestic_visit_months || 0)
+    - (profile.abroad_visit_months || 0)
+    - (profile.training_months || 0)
+  )
+  const months = autoMonths
 
   // 教学工作量
-  const undergradScore = (data.teaching_workload.undergrad_teaching_hours + data.teaching_workload.undergrad_guidance_hours + data.teaching_workload.undergrad_subsidy) * 1
-  const gradScore = (data.teaching_workload.grad_teaching_hours + data.teaching_workload.grad_guidance_hours + data.teaching_workload.grad_subsidy) * 1
-  const activityScore = data.teaching_workload.teaching_activity_count * 1 + data.teaching_workload.teaching_activity_absent * (-2)
+  const undergradScore = ((teaching_workload.undergrad_teaching_hours || 0) + (teaching_workload.undergrad_guidance_hours || 0) + (teaching_workload.undergrad_subsidy || 0)) * 1
+  const gradScore = ((teaching_workload.grad_teaching_hours || 0) + (teaching_workload.grad_guidance_hours || 0) + (teaching_workload.grad_subsidy || 0)) * 1
+  const activityScore = (teaching_workload.teaching_activity_count || 0) * 1 + (teaching_workload.teaching_activity_absent || 0) * (-2)
   const teachingWorkloadScore = undergradScore + gradScore + activityScore
 
   // 教学质量工程
@@ -142,11 +154,23 @@ export function computeScores(data: ApplicationData, standards: Standards, jobLe
   })
   publicServiceScore += societyScores.length > 0 ? Math.max(...societyScores) : 0
 
-  // 总分
-  const totalScore = teachingScore + researchScore + competitionScore + platformScore + publicServiceScore
+  // 自定义模块积分
+  let customScore = 0
+  const customScores: Record<string, number> = {}
+  if (data.custom) {
+    Object.keys(data.custom).forEach(key => {
+      const arr = data.custom[key] || []
+      const s = arr.reduce((sum: number, item: any) => sum + (item.score || 0), 0)
+      customScores[key] = s
+      customScore += s
+    })
+  }
 
-  // 平均积分
-  const avg = (v: number) => months > 0 ? +(v / months).toFixed(2) : 0
+  // 总分
+  const totalScore = teachingScore + researchScore + competitionScore + platformScore + publicServiceScore + customScore
+
+  // 平均积分（Excel 公式：ROUND(积分/有效工作时间*12, 2)）
+  const avg = (v: number) => months > 0 ? +(v / months * 12).toFixed(2) : 0
 
   // 折算
   const convertMap: Record<string, { ratio: number; limit: number }> = {
@@ -185,8 +209,10 @@ export function computeScores(data: ApplicationData, standards: Standards, jobLe
     avgResearch: avg(researchScore),
     avgCompetition: avg(competitionScore),
     avgPlatform: avg(platformScore),
-    avgService: avg(publicServiceScore),
+    avgService: +(avg(publicServiceScore) - 50).toFixed(2),
     convertedResearch: +convertedResearch.toFixed(2),
-    projectAppScore // 单独返回用于显示
+    projectAppScore, // 单独返回用于显示
+    customScore,
+    customScores
   }
 }

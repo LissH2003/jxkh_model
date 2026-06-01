@@ -7,6 +7,7 @@ export const useUserStore = defineStore('user', () => {
 
   const role = computed(() => userInfo.value?.role || '')
   const name = computed(() => userInfo.value?.name || '')
+  const officeId = computed(() => userInfo.value?.office_id || '')
 
   function setLogin(info: any, tk: string) {
     userInfo.value = info
@@ -30,5 +31,5 @@ export const useUserStore = defineStore('user', () => {
   }
 
   restore()
-  return { token, userInfo, role, name, setLogin, logout }
+  return { token, userInfo, role, name, officeId, setLogin, logout }
 })

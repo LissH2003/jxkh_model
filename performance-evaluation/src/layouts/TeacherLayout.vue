@@ -1,17 +1,17 @@
 <template>
   <el-container class="layout-container">
     <!-- 左侧菜单 -->
-    <el-aside width="200px" class="layout-aside">
+    <el-aside :width="isCollapsed ? '64px' : '220px'" class="layout-aside" :class="{ collapsed: isCollapsed }">
       <div class="logo-area">
         <div class="logo-icon">
-          <el-icon :size="20" color="#fff"><DocumentChecked /></el-icon>
+          <el-icon :size="22" color="#fff"><DocumentChecked /></el-icon>
         </div>
-        <div class="logo-text">
+        <div v-show="!isCollapsed" class="logo-text">
           <div class="logo-title">教师岗位业绩</div>
           <div class="logo-sub">积分测算系统</div>
         </div>
       </div>
-      <el-menu :default-active="activePath" router class="side-menu">
+      <el-menu :default-active="activePath" router class="side-menu" :collapse="isCollapsed">
         <el-menu-item index="/teacher/dashboard">
           <el-icon><Grid /></el-icon>
           <span>工作台</span>
@@ -23,6 +23,13 @@
       <!-- 顶部导航 -->
       <el-header class="layout-header">
         <div class="header-left">
+          <el-button link class="collapse-btn" @click="isCollapsed = !isCollapsed">
+            <el-icon :size="18"><component :is="isCollapsed ? Expand : Fold" /></el-icon>
+          </el-button>
+          <el-button link class="home-btn" @click="goHome">
+            <el-icon :size="16"><HomeFilled /></el-icon>
+            <span>回到主页</span>
+          </el-button>
           <div class="welcome-text">
             <div class="welcome-title">欢迎使用教师岗位业绩积分测算系统</div>
             <div class="welcome-sub">{{ welcomeText }}</div>
@@ -54,10 +61,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '../stores/user'
-import { DocumentChecked, Grid, UserFilled, ArrowDown } from '@element-plus/icons-vue'
+import { DocumentChecked, Grid, UserFilled, ArrowDown, Fold, Expand, HomeFilled } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -67,6 +74,12 @@ const activePath = computed(() => route.path)
 
 const hour = new Date().getHours()
 const welcomeText = hour < 12 ? '早上好，开启高效工作的一天！' : hour < 18 ? '下午好，继续加油！' : '晚上好，注意劳逸结合！'
+
+const isCollapsed = ref(false)
+
+function goHome() {
+  router.push('/teacher/dashboard')
+}
 
 function handleCommand(cmd: string) {
   if (cmd === 'logout') {
@@ -79,85 +92,102 @@ function handleCommand(cmd: string) {
 <style scoped>
 .layout-container { height: 100vh; background: #f0f4f6; }
 
-/* 左侧菜单 */
+/* ========== 左侧侧边栏（浅色） ========== */
 .layout-aside {
   background: #fff;
   display: flex;
   flex-direction: column;
   box-shadow: 2px 0 16px rgba(6,73,90,0.06);
   z-index: 10;
+  transition: width 0.3s ease;
 }
+.layout-aside.collapsed .logo-area {
+  justify-content: center;
+  padding: 0;
+}
+
 .logo-area {
   height: 64px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 16px;
+  gap: 12px;
+  padding: 0 20px;
   border-bottom: 1px solid #eef2f4;
 }
 .logo-icon {
-  width: 36px;
-  height: 36px;
-  background: linear-gradient(135deg, #06495A 0%, #139094 100%);
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #139094 0%, #1D6693 100%);
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 4px 12px rgba(19,144,148,0.2);
 }
 .logo-title {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: #1f2937;
-  line-height: 1.2;
+  line-height: 1.3;
+  letter-spacing: 0.3px;
 }
 .logo-sub {
   font-size: 11px;
   color: #9ca3af;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 
 .side-menu {
   border-right: none;
-  padding: 8px;
+  padding: 12px;
 }
 .side-menu :deep(.el-menu-item) {
   border-radius: 10px;
-  margin-bottom: 4px;
-  height: 44px;
-  line-height: 44px;
+  margin-bottom: 6px;
+  height: 48px;
+  line-height: 48px;
   font-size: 14px;
   color: #6b7280;
+  transition: all 0.25s ease;
 }
 .side-menu :deep(.el-menu-item.is-active) {
   background: #e6f2f4;
   color: #06495A;
   font-weight: 600;
+  box-shadow: inset 3px 0 0 #139094;
 }
 .side-menu :deep(.el-menu-item:hover) {
   background: #f0f4f6;
+  color: #06495A;
 }
 .side-menu :deep(.el-icon) {
   font-size: 18px;
+  color: inherit;
 }
 
-/* 顶部导航 */
+/* ========== 顶部导航栏 ========== */
 .layout-header {
   background: #fff;
   height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  padding: 0 28px;
   border-bottom: 1px solid #eef2f4;
+}
+.header-left {
+  display: flex;
+  align-items: center;
 }
 .welcome-title {
   font-size: 18px;
   font-weight: 700;
-  color: #1f2937;
+  color: #06495A;
+  letter-spacing: 0.3px;
 }
 .welcome-sub {
   font-size: 13px;
-  color: #9ca3af;
+  color: #8fa3ad;
   margin-top: 2px;
 }
 .header-right {
@@ -167,6 +197,7 @@ function handleCommand(cmd: string) {
 }
 .user-avatar {
   background: linear-gradient(135deg, #06495A 0%, #139094 100%);
+  box-shadow: 0 2px 8px rgba(6,73,90,0.15);
 }
 .user-info {
   text-align: right;
@@ -178,12 +209,37 @@ function handleCommand(cmd: string) {
 }
 .user-role {
   font-size: 12px;
-  color: #9ca3af;
+  color: #8fa3ad;
 }
 .dropdown-icon {
   font-size: 16px;
-  color: #9ca3af;
+  color: #8fa3ad;
   cursor: pointer;
+  transition: color 0.2s;
+}
+.dropdown-icon:hover {
+  color: #06495A;
+}
+
+.collapse-btn {
+  color: #8fa3ad;
+  padding: 6px;
+  margin-right: 4px;
+}
+.collapse-btn:hover {
+  color: #06495A;
+}
+.home-btn {
+  color: #8fa3ad;
+  font-size: 13px;
+  padding: 6px 10px;
+  margin-right: 12px;
+}
+.home-btn:hover {
+  color: #06495A;
+}
+.home-btn span {
+  margin-left: 4px;
 }
 
 /* 主内容 */

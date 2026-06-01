@@ -9,7 +9,7 @@
           <div class="profile-meta">
             <el-tag size="small" effect="plain">{{ userInfo.title }}</el-tag>
             <el-tag size="small" type="info" effect="plain">岗位等级 {{ userInfo.job_level }}</el-tag>
-            <el-tag size="small" type="success" effect="plain">考核年度 2025</el-tag>
+            <el-tag size="small" type="success" effect="plain">考核年度 {{ CURRENT_EVALUATION_YEAR }}</el-tag>
           </div>
         </div>
       </div>
@@ -117,6 +117,7 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/user'
 import { getMyApplication, getStandards } from '../../api/mock'
 import { computeScores } from '../../utils/calculator'
+import { CURRENT_EVALUATION_YEAR, getStatusTagType, getStatusText } from '../../constants/evaluation'
 import {
   UserFilled, Reading, Collection, Trophy, OfficeBuilding, Service, StarFilled,
   EditPen, List, Warning
@@ -132,7 +133,7 @@ const hasData = ref(false)
 
 onMounted(async () => {
   standards.value = await getStandards()
-  const app = await getMyApplication(userInfo.value.id, 2025)
+  const app = await getMyApplication(userInfo.value.id, CURRENT_EVALUATION_YEAR)
   if (app && app.raw_data) {
     appData.value = app
     hasData.value = true
@@ -147,14 +148,8 @@ const scores = computed(() => {
 })
 
 const appStatus = computed(() => appData.value?.status || '')
-const statusText = computed(() => {
-  const map: Record<string, string> = { draft: '草稿', pending: '待审核', approved: '已通过', rejected: '已驳回' }
-  return map[appStatus.value] || ''
-})
-const statusTagType = computed(() => {
-  const map: Record<string, any> = { draft: 'info', pending: 'warning', approved: 'success', rejected: 'danger' }
-  return map[appStatus.value] || 'info'
-})
+const statusText = computed(() => getStatusText(appStatus.value))
+const statusTagType = computed(() => getStatusTagType(appStatus.value))
 
 function goToApplication() { router.push('/teacher/application') }
 function goToHistory() { router.push('/teacher/history') }

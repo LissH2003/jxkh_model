@@ -1,0 +1,86 @@
+- generic [ref=e1116]:
+  - complementary [ref=e1117]:
+    - generic [ref=e1118]:
+      - img [ref=e1121]
+      - generic [ref=e1123]:
+        - generic [ref=e1124]: 教师岗位业绩
+        - generic [ref=e1125]: 积分测算系统
+    - menubar [ref=e1126]:
+      - menuitem "申请列表" [ref=e1127] [cursor=pointer]:
+        - img [ref=e1129]
+        - generic [ref=e1131]: 申请列表
+      - menuitem "积分标准表" [ref=e1132] [cursor=pointer]:
+        - img [ref=e1134]
+        - generic [ref=e1136]: 积分标准表
+      - menuitem "字段配置" [ref=e1137] [cursor=pointer]:
+        - img [ref=e1139]
+        - generic [ref=e1142]: 字段配置
+      - menuitem "办公室管理" [ref=e1143] [cursor=pointer]:
+        - img [ref=e1145]
+        - generic [ref=e1149]: 办公室管理
+      - menuitem "人员管理" [ref=e1150] [cursor=pointer]:
+        - img [ref=e1152]
+        - generic [ref=e1154]: 人员管理
+      - menuitem "审批流程配置" [ref=e1155] [cursor=pointer]:
+        - img [ref=e1157]
+        - generic [ref=e1160]: 审批流程配置
+  - generic [ref=e1161]:
+    - generic [ref=e1162]:
+      - generic [ref=e1163]:
+        - button [ref=e1164] [cursor=pointer]:
+          - img [ref=e1167]
+        - button "回到主页" [ref=e1169] [cursor=pointer]:
+          - generic [ref=e1170]:
+            - img [ref=e1172]
+            - generic [ref=e1174]: 回到主页
+        - generic [ref=e1175]:
+          - generic [ref=e1176]: 管理后台
+          - generic [ref=e1177]: 审核申请与系统配置
+      - generic [ref=e1178]:
+        - img [ref=e1181]
+        - generic [ref=e1183]:
+          - generic [ref=e1184]: 王老师
+          - generic [ref=e1185]: 管理员
+        - button [ref=e1187] [cursor=pointer]:
+          - img [ref=e1188]
+    - main [ref=e1190]:
+      - generic [ref=e1191]:
+        - generic [ref=e1192]:
+          - generic [ref=e1193]: 教师申请列表
+          - generic [ref=e1194]: 当前办公室：未分配
+        - generic [ref=e1195]:
+          - generic [ref=e1196]:
+            - img [ref=e1199]
+            - generic [ref=e1203]:
+              - generic [ref=e1204]: 待我审核
+              - generic [ref=e1205]: "0"
+          - generic [ref=e1206]:
+            - img [ref=e1209]
+            - generic [ref=e1212]:
+              - generic [ref=e1213]: 我已通过
+              - generic [ref=e1214]: "0"
+          - generic [ref=e1215]:
+            - img [ref=e1218]
+            - generic [ref=e1221]:
+              - generic [ref=e1222]: 我驳回的
+              - generic [ref=e1223]: "0"
+        - generic [ref=e1226]:
+          - table [ref=e1228]:
+            - rowgroup [ref=e1236]:
+              - row "申请人 考核年度 总积分 当前进度 提交时间 操作" [ref=e1237]:
+                - columnheader "申请人" [ref=e1238]:
+                  - generic [ref=e1239]: 申请人
+                - columnheader "考核年度" [ref=e1240]:
+                  - generic [ref=e1241]: 考核年度
+                - columnheader "总积分" [ref=e1242]:
+                  - generic [ref=e1243]: 总积分
+                - columnheader "当前进度" [ref=e1244]:
+                  - generic [ref=e1245]: 当前进度
+                - columnheader "提交时间" [ref=e1246]:
+                  - generic [ref=e1247]: 提交时间
+                - columnheader "操作" [ref=e1248]:
+                  - generic [ref=e1249]: 操作
+          - generic [ref=e1253]:
+            - table:
+              - rowgroup
+            - generic [ref=e1255]: 暂无申请
