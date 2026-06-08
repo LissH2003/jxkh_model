@@ -12,6 +12,17 @@
       <template #default="{ row }" v-if="col.slot === 'score'">
         <span class="score-text">{{ row[col.prop] }}</span>
       </template>
+      <template #default="{ row }" v-else-if="col.slot === 'tag'">
+        <el-tag size="small" effect="plain">{{ row[col.prop] || '-' }}</el-tag>
+      </template>
+      <template #default="{ row }" v-else-if="col.slot === 'bool'">
+        <el-tag :type="row[col.prop] === false ? 'info' : 'success'" size="small" effect="light">
+          {{ row[col.prop] === false ? '否' : '是' }}
+        </el-tag>
+      </template>
+      <template #default="{ row }" v-else-if="col.slot === 'formula'">
+        <span class="formula-text">{{ row[col.prop] || '-' }}</span>
+      </template>
     </el-table-column>
     <el-table-column label="操作" width="120" align="center">
       <template #default="{ row, $index }">
@@ -57,4 +68,14 @@ defineEmits(['edit', 'delete'])
 .data-table :deep(.el-table__empty-block) { padding: 40px 0; }
 
 .score-text { font-weight: 600; color: #06495A; }
+.formula-text {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #4b5563;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+}
 </style>

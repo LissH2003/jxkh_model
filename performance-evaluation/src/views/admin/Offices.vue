@@ -34,7 +34,7 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Edit, Delete } from '@element-plus/icons-vue'
-import { getOffices, saveOffice, deleteOffice } from '../../api/mock'
+import { getOffices, saveOffice, deleteOffice } from '../../api'
 
 const list = ref<any[]>([])
 const dialogVisible = ref(false)

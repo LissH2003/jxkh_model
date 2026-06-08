@@ -49,7 +49,7 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Edit, Delete } from '@element-plus/icons-vue'
-import { getUsers, saveUser, deleteUser, getOffices } from '../../api/mock'
+import { getUsers, saveUser, deleteUser, getOffices } from '../../api'
 
 const list = ref<any[]>([])
 const offices = ref<any[]>([])

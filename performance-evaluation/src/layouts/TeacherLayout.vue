@@ -7,14 +7,26 @@
           <el-icon :size="22" color="#fff"><DocumentChecked /></el-icon>
         </div>
         <div v-show="!isCollapsed" class="logo-text">
-          <div class="logo-title">教师岗位业绩</div>
-          <div class="logo-sub">积分测算系统</div>
+          <div class="logo-title">{{ SCHOOL_PROFILE.collegeName }}</div>
+          <div class="logo-sub">{{ SCHOOL_PROFILE.systemName }}</div>
         </div>
       </div>
       <el-menu :default-active="activePath" router class="side-menu" :collapse="isCollapsed">
         <el-menu-item index="/teacher/dashboard">
-          <el-icon><Grid /></el-icon>
-          <span>工作台</span>
+          <el-icon><Calendar /></el-icon>
+          <span>年度工作台</span>
+        </el-menu-item>
+        <el-menu-item index="/teacher/materials">
+          <el-icon><FolderChecked /></el-icon>
+          <span>我的材料</span>
+        </el-menu-item>
+        <el-menu-item index="/teacher/history">
+          <el-icon><Clock /></el-icon>
+          <span>历史记录</span>
+        </el-menu-item>
+        <el-menu-item index="/teacher/rules">
+          <el-icon><Document /></el-icon>
+          <span>规则说明</span>
         </el-menu-item>
       </el-menu>
     </el-aside>
@@ -31,7 +43,7 @@
             <span>回到主页</span>
           </el-button>
           <div class="welcome-text">
-            <div class="welcome-title">欢迎使用教师岗位业绩积分测算系统</div>
+            <div class="welcome-title">欢迎使用{{ SCHOOL_PROFILE.systemName }}</div>
             <div class="welcome-sub">{{ welcomeText }}</div>
           </div>
         </div>
@@ -64,13 +76,17 @@
 import { computed, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '../stores/user'
-import { DocumentChecked, Grid, UserFilled, ArrowDown, Fold, Expand, HomeFilled } from '@element-plus/icons-vue'
+import { SCHOOL_PROFILE } from '../config/school'
+import { DocumentChecked, Calendar, FolderChecked, Clock, Document, UserFilled, ArrowDown, Fold, Expand, HomeFilled } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
 
-const activePath = computed(() => route.path)
+const activePath = computed(() => {
+  if (route.path === '/teacher/workbench') return '/teacher/dashboard'
+  return route.path
+})
 
 const hour = new Date().getHours()
 const welcomeText = hour < 12 ? '早上好，开启高效工作的一天！' : hour < 18 ? '下午好，继续加油！' : '晚上好，注意劳逸结合！'

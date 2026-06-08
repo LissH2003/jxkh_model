@@ -385,6 +385,28 @@
       </el-table>
     </div>
 
+    <div class="detail-section">
+      <div class="section-header">
+        <el-icon :size="18" color="#139094"><Document /></el-icon>
+        <span>佐证材料</span>
+        <el-tag size="small" effect="plain">{{ evidenceRecords.length }} 份</el-tag>
+      </div>
+      <div v-if="evidenceRecords.length" class="evidence-review-list">
+        <div v-for="item in evidenceRecords" :key="item.key" class="evidence-review-item">
+          <div class="evidence-review-main">
+            <div class="evidence-review-name">{{ item.file.file_name }}</div>
+            <div class="evidence-review-meta">
+              <span>{{ item.moduleLabel }}</span>
+              <span>{{ item.rowTitle }}</span>
+              <span>{{ formatFileSize(item.file.file_size) }}</span>
+            </div>
+          </div>
+          <el-button link type="primary" size="small" @click="openEvidenceFile(item.file)">查看/下载</el-button>
+        </div>
+      </div>
+      <el-empty v-else description="暂无佐证材料" :image-size="80" />
+    </div>
+
     <!-- 审核意见（驳回时显示） -->
     <div v-if="application.reject_reason" class="detail-section">
       <div class="section-header" style="color:#f56c6c">
@@ -411,8 +433,8 @@ import { useRoute } from 'vue-router'
 import { useUserStore } from '../../stores/user'
 import {
   getApplicationById, auditApplicationStep, logAuditChange, getAuditFlows,
-  getUsers, getStandards, saveApplication, getFieldConfigs
-} from '../../api/mock'
+  getUsers, getStandards, saveApplication, getFieldConfigs, createEvidenceFileUrl
+} from '../../api'
 import { computeScores } from '../../utils/calculator'
 import { getStatusTagType, getStatusText } from '../../constants/evaluation'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -467,6 +489,45 @@ const canAudit = computed(() => {
 })
 
 const auditD = computed(() => application.value?.audit_data || application.value?.raw_data || {})
+
+const evidenceSourceTables = [
+  { key: 'teaching_projects', label: '教学质量工程项目' },
+  { key: 'teaching_awards', label: '教学成果与获奖' },
+  { key: 'research_projects', label: '纵向科研项目' },
+  { key: 'research_funding', label: '横向科研经费' },
+  { key: 'patents', label: '知识产权' },
+  { key: 'publications', label: '著作教材' },
+  { key: 'papers', label: '论文成果' },
+  { key: 'research_awards', label: '科研获奖' },
+  { key: 'competitions', label: '指导学生竞赛' },
+  { key: 'discipline_platform', label: '学科与科研平台建设' },
+  { key: 'teaching_platform', label: '教学平台建设' },
+  { key: 'public_services', label: '公共服务' },
+  { key: 'mentor_roles', label: '导师与兼职辅导' },
+  { key: 'project_applications', label: '项目申报' },
+  { key: 'academic_reports', label: '学术报告' },
+  { key: 'society_roles', label: '学术兼职' }
+]
+
+const evidenceRecords = computed(() => {
+  const records: any[] = []
+  evidenceSourceTables.forEach((table) => {
+    const rows = auditD.value?.[table.key]
+    if (!Array.isArray(rows)) return
+    rows.forEach((row: any, rowIndex: number) => {
+      const files = Array.isArray(row.evidence_files) ? row.evidence_files : []
+      files.forEach((file: any, fileIndex: number) => {
+        records.push({
+          key: `${table.key}-${rowIndex}-${file.id || file.file_path || fileIndex}`,
+          moduleLabel: table.label,
+          rowTitle: getEvidenceRowTitle(row, rowIndex),
+          file
+        })
+      })
+    })
+  })
+  return records
+})
 
 const scoreData = computed(() => {
   const level = allUsers.value.find((u: any) => u.id === application.value?.user_id)?.job_level || 'C3'
@@ -693,6 +754,30 @@ function formatTime(t: string | undefined) {
   return isNaN(d.getTime()) ? t : d.toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
 }
 
+function getEvidenceRowTitle(row: any, index: number) {
+  return row?.name || row?.title || row?.detail || row?.invention_name || row?.role_detail || `第 ${index + 1} 条记录`
+}
+
+function formatFileSize(size: number | undefined) {
+  if (!size) return ''
+  if (size < 1024) return `${size} B`
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`
+  return `${(size / 1024 / 1024).toFixed(1)} MB`
+}
+
+async function openEvidenceFile(file: any) {
+  try {
+    const fileUrl = await createEvidenceFileUrl(file.file_path)
+    if (!fileUrl) {
+      ElMessage.warning('暂无可查看的佐证材料地址')
+      return
+    }
+    window.open(fileUrl, '_blank', 'noopener,noreferrer')
+  } catch (error: any) {
+    ElMessage.error(error.message || '打开佐证材料失败')
+  }
+}
+
 function getFlowName(step: number) {
   const f = auditFlows.value.find((x: any) => x.step_order === step)
   return f?.module_name || `步骤 ${step + 1}`
@@ -868,6 +953,45 @@ onMounted(async () => {
   padding: 24px 0;
   color: #c0c4cc;
   font-size: 13px;
+}
+
+.evidence-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.evidence-review-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e5edf0;
+  border-radius: 10px;
+  background: #f8fbfc;
+}
+
+.evidence-review-main {
+  min-width: 0;
+}
+
+.evidence-review-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #06495A;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.evidence-review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  color: #8a98a5;
+  font-size: 12px;
 }
 
 .trail-content { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

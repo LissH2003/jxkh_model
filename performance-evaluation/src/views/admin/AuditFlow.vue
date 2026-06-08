@@ -58,7 +58,7 @@ import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Delete, Grid, InfoFilled } from '@element-plus/icons-vue'
 import Sortable from 'sortablejs'
-import { getAuditFlows, saveAuditFlow, deleteAuditFlow, getOffices } from '../../api/mock'
+import { getAuditFlows, saveAuditFlow, deleteAuditFlow, getOffices } from '../../api'
 
 const list = ref<any[]>([])
 const offices = ref<any[]>([])

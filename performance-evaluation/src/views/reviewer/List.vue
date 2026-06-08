@@ -66,7 +66,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/user'
-import { getApplications, getAuditFlows, getUsers, getOffices } from '../../api/mock'
+import { getApplications, getAuditFlows, getUsers, getOffices } from '../../api'
 import { View, Clock, CircleCheck, CircleClose } from '@element-plus/icons-vue'
 
 const router = useRouter()

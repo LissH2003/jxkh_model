@@ -2,13 +2,13 @@
   <div class="history-page">
     <div class="page-header">
       <div class="page-title">历史填报记录</div>
-      <div class="page-sub">查看和管理您的积分填报历史</div>
+      <div class="page-sub">查看和管理您的年度工作量填报历史</div>
     </div>
 
     <div class="history-card">
       <el-table :data="historyList" v-loading="loading" class="data-table" size="default" empty-text="暂无填报记录">
         <el-table-column prop="year" label="考核年度" width="110" align="center" />
-        <el-table-column label="总积分" width="120" align="center">
+        <el-table-column label="总工作量" width="120" align="center">
           <template #default="{ row }">
             <span class="score-text">{{ row.computed?.totalScore?.toFixed(2) || '-' }}</span>
           </template>
@@ -57,7 +57,7 @@
           </div>
           <div class="profile-right">
             <div class="summary-card">
-              <div class="summary-label">总积分</div>
+              <div class="summary-label">总工作量</div>
               <div class="summary-value">{{ currentApp.computed?.totalScore?.toFixed(2) }}</div>
             </div>
           </div>
@@ -93,34 +93,32 @@
           <!-- 教学工作 -->
           <div v-if="currentModule === 'teaching'" class="module-forms">
             <div class="sub-module-box">
-              <div class="sub-module-header"><span class="sub-module-title">2.1 教学工作量积分</span><el-tag type="info" effect="plain" size="small">小计 {{ currentApp.computed?.teachingWorkloadScore?.toFixed(2) }}</el-tag></div>
+              <div class="sub-module-header"><span class="sub-module-title">2.1 教学工作量</span><el-tag type="info" effect="plain" size="small">小计 {{ currentApp.computed?.teachingWorkloadScore?.toFixed(2) }}</el-tag></div>
               <el-descriptions :column="2" border size="small">
                 <el-descriptions-item label="本科生授课学时">{{ raw.teaching_workload?.undergrad_teaching_hours }}</el-descriptions-item>
                 <el-descriptions-item label="本科生指导学时">{{ raw.teaching_workload?.undergrad_guidance_hours }}</el-descriptions-item>
-                <el-descriptions-item label="本科生补贴">{{ raw.teaching_workload?.undergrad_subsidy }}</el-descriptions-item>
                 <el-descriptions-item label="研究生授课学时">{{ raw.teaching_workload?.grad_teaching_hours }}</el-descriptions-item>
                 <el-descriptions-item label="研究生指导学时">{{ raw.teaching_workload?.grad_guidance_hours }}</el-descriptions-item>
-                <el-descriptions-item label="研究生补贴">{{ raw.teaching_workload?.grad_subsidy }}</el-descriptions-item>
                 <el-descriptions-item label="教学法活动参加">{{ raw.teaching_workload?.teaching_activity_count }} 次</el-descriptions-item>
                 <el-descriptions-item label="无故不参加">{{ raw.teaching_workload?.teaching_activity_absent }} 次</el-descriptions-item>
               </el-descriptions>
             </div>
             <div v-if="raw.teaching_projects?.length" class="sub-module-box">
-              <div class="sub-module-header"><span class="sub-module-title">2.2 教学质量工程项目积分（{{ raw.teaching_projects.length }} 项）</span></div>
+              <div class="sub-module-header"><span class="sub-module-title">2.2 教学质量工程项目（{{ raw.teaching_projects.length }} 项）</span></div>
               <el-table :data="raw.teaching_projects" size="small" class="sub-table">
                 <el-table-column prop="name" label="项目名称" min-width="180" />
                 <el-table-column prop="year" label="年度" width="70" />
                 <el-table-column prop="leader" label="负责人" width="80" />
-                <el-table-column prop="personal_score" label="个人积分" width="80" />
+                <el-table-column prop="personal_score" label="核算结果" width="80" />
               </el-table>
             </div>
             <div v-if="raw.teaching_awards?.length" class="sub-module-box">
-              <div class="sub-module-header"><span class="sub-module-title">2.3 教学获奖积分（{{ raw.teaching_awards.length }} 项）</span></div>
+              <div class="sub-module-header"><span class="sub-module-title">2.3 教学成果与获奖（{{ raw.teaching_awards.length }} 项）</span></div>
               <el-table :data="raw.teaching_awards" size="small" class="sub-table">
                 <el-table-column prop="name" label="获奖项目" min-width="180" />
                 <el-table-column prop="date" label="获奖年月" width="90" />
                 <el-table-column prop="org" label="授奖单位" min-width="120" />
-                <el-table-column prop="personal_score" label="个人积分" width="80" />
+                <el-table-column prop="personal_score" label="核算结果" width="80" />
               </el-table>
             </div>
           </div>
@@ -132,7 +130,7 @@
               <el-table :data="raw.research_projects" size="small" class="sub-table">
                 <el-table-column prop="name" label="项目名称" min-width="180" />
                 <el-table-column prop="leader" label="负责人" width="80" />
-                <el-table-column prop="personal_score" label="个人积分" width="80" />
+                <el-table-column prop="personal_score" label="核算结果" width="80" />
               </el-table>
             </div>
             <div v-if="raw.research_funding?.length" class="sub-module-box">
@@ -147,7 +145,7 @@
               <div class="sub-module-header"><span class="sub-module-title">3.3 专利（{{ raw.patents.length }} 项）</span></div>
               <el-table :data="raw.patents" size="small" class="sub-table">
                 <el-table-column prop="info" label="专利信息" min-width="220" />
-                <el-table-column prop="personal_score" label="个人积分" width="80" />
+                <el-table-column prop="personal_score" label="核算结果" width="80" />
               </el-table>
             </div>
             <div v-if="raw.publications?.length" class="sub-module-box">
@@ -155,7 +153,7 @@
               <el-table :data="raw.publications" size="small" class="sub-table">
                 <el-table-column prop="name" label="书名" min-width="180" />
                 <el-table-column prop="publisher_type" label="出版社类型" width="100" />
-                <el-table-column prop="personal_score" label="个人积分" width="80" />
+                <el-table-column prop="personal_score" label="核算结果" width="80" />
               </el-table>
             </div>
             <div v-if="raw.papers?.length" class="sub-module-box">
@@ -171,7 +169,7 @@
               <el-table :data="raw.research_awards" size="small" class="sub-table">
                 <el-table-column prop="name" label="获奖项目" min-width="180" />
                 <el-table-column prop="org" label="授奖单位" min-width="120" />
-                <el-table-column prop="personal_score" label="个人积分" width="80" />
+                <el-table-column prop="personal_score" label="核算结果" width="80" />
               </el-table>
             </div>
           </div>
@@ -185,13 +183,13 @@
                 <el-table-column prop="category" label="类别" width="80" />
                 <el-table-column prop="total_teachers" label="教师总数" width="80" />
                 <el-table-column prop="rank" label="本人排名" width="80" />
-                <el-table-column prop="personal_score" label="个人积分" width="80" />
+                <el-table-column prop="personal_score" label="核算结果" width="80" />
               </el-table>
             </div>
             <div v-else class="empty-hint">无数据</div>
           </div>
 
-          <!-- 学科建设 -->
+          <!-- 学科与平台建设 -->
           <div v-if="currentModule === 'platform'" class="module-forms">
             <div v-if="raw.discipline_platform?.length" class="sub-module-box">
               <div class="sub-module-header"><span class="sub-module-title">5.1 学科及科研平台建设（{{ raw.discipline_platform.length }} 项）</span></div>
@@ -199,7 +197,7 @@
                 <el-table-column prop="name" label="项目名称" min-width="180" />
                 <el-table-column prop="year" label="年度" width="70" />
                 <el-table-column prop="leader" label="负责人" width="80" />
-                <el-table-column prop="personal_score" label="个人积分" width="80" />
+                <el-table-column prop="personal_score" label="核算结果" width="80" />
               </el-table>
             </div>
             <div v-else class="empty-hint">无数据</div>
@@ -209,12 +207,12 @@
                 <el-table-column prop="name" label="项目名称" min-width="180" />
                 <el-table-column prop="year" label="年度" width="70" />
                 <el-table-column prop="leader" label="负责人" width="80" />
-                <el-table-column prop="personal_score" label="个人积分" width="80" />
+                <el-table-column prop="personal_score" label="核算结果" width="80" />
               </el-table>
             </div>
           </div>
 
-          <!-- 社会公益 -->
+          <!-- 公共服务 -->
           <div v-if="currentModule === 'public_service'" class="module-forms">
             <div v-if="raw.public_services?.length" class="sub-module-box">
               <div class="sub-module-header"><span class="sub-module-title">6.1 学院公共服务/一般活动（{{ raw.public_services.length }} 项）</span></div>
@@ -264,7 +262,7 @@
                 <el-descriptions-item label="工程实践时间">{{ raw.profile?.engineering_practice_months }} 月</el-descriptions-item>
                 <el-descriptions-item label="国内访学">{{ raw.profile?.domestic_visit_months }} 月</el-descriptions-item>
                 <el-descriptions-item label="国外访学">{{ raw.profile?.abroad_visit_months }} 月</el-descriptions-item>
-                <el-descriptions-item label="上一聘期总积分">{{ raw.profile?.prev_total_score }}</el-descriptions-item>
+                <el-descriptions-item label="历史核算参考值">{{ raw.profile?.prev_total_score }}</el-descriptions-item>
               </el-descriptions>
             </div>
           </div>
@@ -284,7 +282,7 @@
 import { ref, onMounted, computed, markRaw } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/user'
-import { getMyApplications, deleteApplication, getAuditFlows, getOffices } from '../../api/mock'
+import { getMyApplications, deleteApplication, getAuditFlows, getOffices } from '../../api'
 import { getStatusTagType, getStatusText } from '../../constants/evaluation'
 import {
   View, Edit, Delete, User, Reading, Collection, Trophy, OfficeBuilding, Service, Warning, Timer, UserFilled
@@ -313,23 +311,23 @@ const ModuleIcons = {
 }
 
 const modules = [
-  { key: 'teaching', label: '教学工作积分', scoreKey: 'teachingScore', icon: ModuleIcons.Reading, bg: '#e6f2f4', color: '#06495A' },
-  { key: 'research', label: '科研工作积分', scoreKey: 'researchScore', icon: ModuleIcons.Collection, bg: '#e8f4f5', color: '#139094' },
+  { key: 'teaching', label: '教学工作量', scoreKey: 'teachingScore', icon: ModuleIcons.Reading, bg: '#e6f2f4', color: '#06495A' },
+  { key: 'research', label: '科研工作量', scoreKey: 'researchScore', icon: ModuleIcons.Collection, bg: '#e8f4f5', color: '#139094' },
   { key: 'competition', label: '指导学生竞赛', scoreKey: 'competitionScore', icon: ModuleIcons.Trophy, bg: '#e6f2f4', color: '#1D6693' },
-  { key: 'platform', label: '学科建设积分', scoreKey: 'platformScore', icon: ModuleIcons.OfficeBuilding, bg: '#e8f4f5', color: '#06495A' },
-  { key: 'public_service', label: '社会公益积分', scoreKey: 'publicServiceScore', icon: ModuleIcons.Service, bg: '#e6f2f4', color: '#139094' },
+  { key: 'platform', label: '学科与平台建设', scoreKey: 'platformScore', icon: ModuleIcons.OfficeBuilding, bg: '#e8f4f5', color: '#06495A' },
+  { key: 'public_service', label: '公共服务', scoreKey: 'publicServiceScore', icon: ModuleIcons.Service, bg: '#e6f2f4', color: '#139094' },
 ]
 
 const currentNode = computed(() => {
   if (!currentApp.value) return ''
   const app = currentApp.value
-  if (app.status === 'approved') return '✅ 审批已全部通过'
+  if (app.status === 'archived') return '审批已全部通过并归档'
   if (app.status === 'rejected') {
     const flow = auditFlows.value.find((f: any) => f.step_order === app.rejected_step)
     const office = offices.value.find((o: any) => o.id === flow?.office_id)
     return `❌ 已在「${flow?.module_name || '某步骤'}」被 ${office?.name || ''} 驳回`
   }
-  if (app.status === 'pending') {
+  if (['submitted', 'center_review', 'office_review', 'leader_review'].includes(app.status)) {
     const flow = auditFlows.value.find((f: any) => f.step_order === (app.current_step || 0))
     const office = offices.value.find((o: any) => o.id === flow?.office_id)
     return `⏳ 当前节点：${flow?.module_name || '审核'}（${office?.name || ''}）`
@@ -350,9 +348,9 @@ function moduleStatusText(moduleKey: string) {
   const trails = currentApp.value.audit_trail || []
   const trail = trails.find((t: any) => t.step === step)
   if (trail) return trail.action === 'approve' ? '已通过' : '已驳回'
-  if (currentApp.value.status === 'approved') return '已通过'
+  if (currentApp.value.status === 'archived') return '已通过'
   const currentStep = currentApp.value.current_step || 0
-  if (currentApp.value.status === 'pending' && step === currentStep) return '审核中'
+  if (['submitted', 'center_review', 'office_review', 'leader_review'].includes(currentApp.value.status) && step === currentStep) return '审核中'
   if (step < currentStep) return '已通过'
   return '待审核'
 }
@@ -389,7 +387,7 @@ async function viewDetail(row: any) {
 function editApp(row: any) {
   localStorage.setItem('editing_application', JSON.stringify(row))
   ElMessage.info('已加载历史数据，请修改后重新提交')
-  router.push('/teacher/application')
+  router.push({ path: '/teacher/application', query: { year: String(row.year) } })
 }
 
 async function deleteApp(row: any) {

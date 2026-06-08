@@ -1,12 +1,16 @@
 // Mock API 层 - 模拟轻魔方的数据读写
 // 实际项目中，将这些方法替换为真实的轻魔方 API 调用
 
+import { defaultUndergraduateTeachingRecords } from '../mock/undergraduateTeachingRecords'
+import type { UndergraduateTeachingRecord } from '../types'
+
 let applications: any[] = JSON.parse(localStorage.getItem('mock_applications') || '[]')
 let standards: any = JSON.parse(localStorage.getItem('mock_standards') || 'null')
 let offices: any[] = JSON.parse(localStorage.getItem('mock_offices') || '[]')
 let users: any[] = JSON.parse(localStorage.getItem('mock_users') || '[]')
 let auditFlows: any[] = JSON.parse(localStorage.getItem('mock_auditFlows') || '[]')
 let auditLogs: any[] = JSON.parse(localStorage.getItem('mock_auditLogs') || '[]')
+let teachingRecords: UndergraduateTeachingRecord[] = JSON.parse(localStorage.getItem('mock_undergraduate_teaching_records') || '[]')
 
 function saveApps() { localStorage.setItem('mock_applications', JSON.stringify(applications)) }
 function saveStandards() { localStorage.setItem('mock_standards', JSON.stringify(standards)) }
@@ -14,6 +18,7 @@ function saveOffices() { localStorage.setItem('mock_offices', JSON.stringify(off
 function saveUsers() { localStorage.setItem('mock_users', JSON.stringify(users)) }
 function saveAuditFlows() { localStorage.setItem('mock_auditFlows', JSON.stringify(auditFlows)) }
 function saveLogs() { localStorage.setItem('mock_auditLogs', JSON.stringify(auditLogs)) }
+function saveTeachingRecords() { localStorage.setItem('mock_undergraduate_teaching_records', JSON.stringify(teachingRecords)) }
 
 // 初始化默认标准表
 if (!standards) {
@@ -265,12 +270,23 @@ if (!offices || offices.length === 0) {
 // 初始化默认用户
 if (!users || users.length === 0) {
   users = [
-    { id: 't1', name: '张老师', role: 'teacher', job_level: 'C3', title: '副教授', office_id: '' },
+    { id: 't1', name: '张老师', work_no: 'T001', role: 'teacher', job_level: 'C3', title: '副教授', office_id: '' },
     { id: 'r1', name: '李老师', role: 'reviewer', title: '教务处审核员', office_id: 'o1' },
     { id: 'r2', name: '赵老师', role: 'reviewer', title: '科研处审核员', office_id: 'o2' },
-    { id: 'a1', name: '王老师', role: 'admin', title: '系统管理员', office_id: '' }
+    { id: 'a1', name: '王老师', role: 'admin', title: '系统管理员', office_id: 'o1' }
   ]
   saveUsers()
+}
+
+const wangTeacher = users.find((user: any) => user.name === '王老师')
+if (wangTeacher && wangTeacher.office_id !== 'o1') {
+  wangTeacher.office_id = 'o1'
+  saveUsers()
+}
+
+if (!teachingRecords || teachingRecords.length === 0) {
+  teachingRecords = JSON.parse(JSON.stringify(defaultUndergraduateTeachingRecords))
+  saveTeachingRecords()
 }
 
 // 初始化默认审批流程
@@ -429,6 +445,99 @@ export function deleteOffice(id: string) {
   const idx = offices.findIndex((o: any) => o.id === id)
   if (idx >= 0) { offices.splice(idx, 1); saveOffices() }
   return Promise.resolve({ success: true })
+}
+
+// ==================== Undergraduate Teaching Records API ====================
+function normalizeKeyword(value: unknown) {
+  return String(value ?? '').trim().toLowerCase()
+}
+
+function getRecordFinalWorkload(record: UndergraduateTeachingRecord) {
+  const adjusted = Number(record.adjusted_workload)
+  return Number.isFinite(adjusted) ? adjusted : Number(record.final_workload || record.inflated_workload || record.source_workload || 0)
+}
+
+function matchTeachingRecord(record: UndergraduateTeachingRecord, filters: any = {}) {
+  const keyword = normalizeKeyword(filters.keyword)
+  const year = normalizeKeyword(filters.academic_year)
+  const semester = normalizeKeyword(filters.semester)
+  const workNo = normalizeKeyword(filters.work_no)
+  const teacherName = normalizeKeyword(filters.teacher_name)
+
+  if (year && normalizeKeyword(record.academic_year) !== year) return false
+  if (semester && normalizeKeyword(record.semester) !== semester) return false
+  if (workNo && normalizeKeyword(record.work_no) !== workNo) return false
+  if (teacherName && !normalizeKeyword(record.teacher_name).includes(teacherName)) return false
+  if (keyword) {
+    const haystack = [
+      record.department,
+      record.course_code,
+      record.course_name,
+      record.course_display,
+      record.class_name,
+      record.work_no,
+      record.teacher_name
+    ].map(normalizeKeyword).join(' ')
+    if (!haystack.includes(keyword)) return false
+  }
+  return true
+}
+
+export function getUndergraduateTeachingRecords(filters: any = {}) {
+  const list = teachingRecords
+    .filter((record) => matchTeachingRecord(record, filters))
+    .map((record) => ({ ...record, final_workload: getRecordFinalWorkload(record) }))
+  return Promise.resolve(list)
+}
+
+export function saveUndergraduateTeachingRecord(data: Partial<UndergraduateTeachingRecord> & { id: string }) {
+  const idx = teachingRecords.findIndex((record) => record.id === data.id)
+  if (idx < 0) return Promise.reject(new Error('授课记录不存在'))
+  const previous = teachingRecords[idx]
+  const adjustedInput = data.adjusted_workload as unknown
+  const adjusted = adjustedInput === null || adjustedInput === undefined || adjustedInput === ''
+    ? null
+    : Number(adjustedInput)
+  const next: UndergraduateTeachingRecord = {
+    ...previous,
+    ...data,
+    adjusted_workload: Number.isFinite(adjusted as number) ? adjusted as number : null,
+    final_workload: Number.isFinite(adjusted as number) ? adjusted as number : previous.inflated_workload,
+    status: Number.isFinite(adjusted as number) ? 'adjusted' : (data.status || previous.status || 'pending'),
+    adjusted_at: Number.isFinite(adjusted as number) ? new Date().toISOString() : previous.adjusted_at
+  }
+  teachingRecords[idx] = next
+  saveTeachingRecords()
+  return Promise.resolve({ success: true, data: { ...next } })
+}
+
+export function resetUndergraduateTeachingRecords() {
+  teachingRecords = JSON.parse(JSON.stringify(defaultUndergraduateTeachingRecords))
+  saveTeachingRecords()
+  return Promise.resolve({ success: true })
+}
+
+export function getTeacherUndergraduateTeachingSummary(params: any = {}) {
+  const user = users.find((item: any) => item.id === params.userId)
+  const workNo = normalizeKeyword(params.workNo || user?.work_no)
+  const teacherName = normalizeKeyword(params.teacherName || user?.name)
+  const yearText = normalizeKeyword(params.academicYear || `${params.year || ''}`)
+  const list = teachingRecords.filter((record) => {
+    const sameTeacher = (workNo && normalizeKeyword(record.work_no) === workNo) ||
+      (teacherName && normalizeKeyword(record.teacher_name) === teacherName)
+    if (!sameTeacher) return false
+    if (!yearText) return true
+    return normalizeKeyword(record.academic_year).includes(yearText) || normalizeKeyword(record.academic_year).includes(String(Number(yearText) - 1))
+  }).map((record) => ({ ...record, final_workload: getRecordFinalWorkload(record) }))
+
+  const total = list.reduce((sum, record) => sum + getRecordFinalWorkload(record), 0)
+  return Promise.resolve({
+    records: list,
+    total: +total.toFixed(2),
+    count: list.length,
+    pendingCount: list.filter((record) => record.status === 'pending').length,
+    adjustedCount: list.filter((record) => record.status === 'adjusted').length
+  })
 }
 
 // ==================== Users API ====================
@@ -607,4 +716,24 @@ export function saveFieldConfigData(data: any[]) {
   fieldConfigs = JSON.parse(JSON.stringify(data))
   saveFieldConfigs()
   return Promise.resolve({ success: true })
+}
+
+export function uploadEvidenceFile(file: File) {
+  const id = Date.now().toString()
+  return Promise.resolve({
+    id,
+    file_path: `mock/evidences/${id}-${file.name}`,
+    file_name: file.name,
+    file_size: file.size,
+    mime_type: file.type,
+    uploaded_at: new Date().toISOString()
+  })
+}
+
+export function deleteEvidenceFile() {
+  return Promise.resolve({ success: true })
+}
+
+export function createEvidenceFileUrl(filePath: string) {
+  return Promise.resolve(filePath)
 }

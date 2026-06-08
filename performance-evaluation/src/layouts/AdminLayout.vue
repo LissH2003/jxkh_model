@@ -6,8 +6,8 @@
           <el-icon :size="22" color="#fff"><DocumentChecked /></el-icon>
         </div>
         <div v-show="!isCollapsed" class="logo-text">
-          <div class="logo-title">教师岗位业绩</div>
-          <div class="logo-sub">积分测算系统</div>
+          <div class="logo-title">{{ SCHOOL_PROFILE.collegeName }}</div>
+          <div class="logo-sub">{{ SCHOOL_PROFILE.systemName }}</div>
         </div>
       </div>
       <el-menu :default-active="activePath" router class="side-menu" :collapse="isCollapsed">
@@ -17,11 +17,15 @@
         </el-menu-item>
         <el-menu-item index="/admin/standards">
           <el-icon><Setting /></el-icon>
-          <span>积分标准表</span>
+          <span>规则中心</span>
         </el-menu-item>
         <el-menu-item index="/admin/fields">
           <el-icon><Edit /></el-icon>
-          <span>字段配置</span>
+          <span>表单设计</span>
+        </el-menu-item>
+        <el-menu-item index="/admin/teaching-data">
+          <el-icon><Reading /></el-icon>
+          <span>教学数据管理</span>
         </el-menu-item>
         <el-menu-item index="/admin/offices">
           <el-icon><OfficeBuilding /></el-icon>
@@ -48,8 +52,8 @@
             <span>回到主页</span>
           </el-button>
           <div class="welcome-text">
-            <div class="welcome-title">管理后台</div>
-            <div class="welcome-sub">审核申请与系统配置</div>
+            <div class="welcome-title">{{ SCHOOL_PROFILE.systemName }}管理后台</div>
+            <div class="welcome-sub">审核申请、规则维护与系统配置</div>
           </div>
         </div>
         <div class="header-right">
@@ -79,7 +83,8 @@
 import { computed, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '../stores/user'
-import { DocumentChecked, Setting, Edit, List, UserFilled, ArrowDown, Fold, Expand, HomeFilled, OfficeBuilding, User, Connection } from '@element-plus/icons-vue'
+import { SCHOOL_PROFILE } from '../config/school'
+import { DocumentChecked, Setting, Edit, List, UserFilled, ArrowDown, Fold, Expand, HomeFilled, OfficeBuilding, User, Connection, Reading } from '@element-plus/icons-vue'
 const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
